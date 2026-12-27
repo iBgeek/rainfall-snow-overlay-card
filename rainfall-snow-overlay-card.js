@@ -1111,6 +1111,30 @@ class RsoGlobalController {
     }
   }
 
+  getState() {
+    const cfg = this.getActiveSettings();
+    const r = this.lastResolved || { wet: false, snow: false, tier: '', intensity: 0 };
+    return {
+      enabled: cfg.enabled,
+      scope: cfg.dashboard_scope,
+      paths: cfg.dashboard_paths,
+      inScope: rsoPathInScope(cfg, location.pathname),
+      editMode: this.editMode,
+      modalOpen: this.modalOpen,
+      running: Boolean(this.engine && this.engine.running),
+      preview: this.preview,
+      wet: r.wet,
+      snow: r.snow,
+      tier: r.tier,
+      intensity: r.intensity,
+      drops: this.engine ? this.engine.drops.length : 0,
+      flakes: this.engine ? this.engine.flakes.length : 0,
+      splashes: this.engine ? this.engine.splashes.length : 0,
+      ripples: this.engine ? this.engine.ripples.length : 0,
+      canvasVisible: Boolean(this.canvas && this.canvas.style.display !== 'none'),
+    };
+  }
+
   _entityOptionsHtml(hass, domain, currentVal) {
     const items = [];
     if (hass && hass.states) {
