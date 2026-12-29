@@ -298,6 +298,22 @@ function rsoDetectGlobalEditMode() {
   return false;
 }
 
+function rsoPanelActions() {
+  const current = rsoGetLovelacePanel();
+  if (!current) return null;
+  for (const panel of Array.from(current.parentNode.children).filter((p) => p.localName === 'ha-panel-lovelace')) {
+    const root = panel.shadowRoot && panel.shadowRoot.querySelector('hui-root');
+    const views = root && root.shadowRoot ? root.shadowRoot.querySelectorAll('hui-view') : [];
+    for (const view of Array.from(views)) {
+      const panelView = (view.shadowRoot || view).querySelector('hui-panel-view');
+      const options = panelView && panelView.shadowRoot && panelView.shadowRoot.querySelector('hui-card-options');
+      const actions = options && options.shadowRoot && options.shadowRoot.querySelector('.card-actions');
+      if (actions && actions.getBoundingClientRect().height > 0) return actions;
+    }
+  }
+  return null;
+}
+
 function rsoAutoDetect(hass) {
   if (!hass || !hass.states) return {};
   const states = Object.values(hass.states);
@@ -878,7 +894,7 @@ class RsoGlobalController {
     this.lastResolved = null;
     this.pollTimer = 0;
     this._onNav = () => this.poll();
-    this._onResize = () => { if (this.engine) this.engine.resize(); };
+    this._onResize = () => { if (this.engine) this.engine.resize(); this._placeFab(); };
     this._onStorage = (ev) => {
       if (ev && ev.key === RSO_STORAGE_KEY) {
         this.savedSettings = rsoLoadSavedSettings();
@@ -903,6 +919,7 @@ class RsoGlobalController {
     window.addEventListener('storage', this._onStorage);
     window.addEventListener('keydown', this._onKeyDown);
     document.addEventListener('visibilitychange', this._onNav);
+    window.addEventListener('scroll', () => this._placeFab(), { passive: true, capture: true });
     try {
       const wrap = (fn) => (...args) => {
         const ret = fn(...args);
@@ -1097,9 +1114,40 @@ class RsoGlobalController {
       if (prevEdit !== this.editMode || !this.uiRoot || !this.uiRoot.getElementById('open-fab')) {
         this._renderUi();
       }
+      this._placeFab();
     } else if (prevEdit !== this.editMode || (this.uiHost && this.uiHost.style.display !== 'none')) {
       this._renderUi();
     }
+  }
+
+  _placeFab() {
+    const fab = this.uiRoot && this.uiRoot.getElementById('open-fab');
+    if (!fab) return;
+    const actions = rsoPanelActions();
+    let right = 20;
+    let bottom = 20;
+    if (actions) {
+      const bar = actions.parentElement.getBoundingClientRect();
+      const more = actions.querySelector('.right');
+      const edit = actions.querySelector('ha-button');
+      const w = fab.offsetWidth;
+      const h = fab.offsetHeight;
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = window.innerHeight;
+      const moreLeft = more ? more.getBoundingClientRect().left : bar.right;
+      const editRight = edit ? edit.getBoundingClientRect().right : bar.left;
+      const visible = bar.height > 0 && bar.top >= 0 && bar.top + h <= vh;
+      if (visible && moreLeft - editRight >= w + 32) {
+        right = vw - (moreLeft - 16);
+        bottom = Math.max(0, vh - bar.top - (bar.height + h) / 2);
+      } else if (visible) {
+        bottom = vh - bar.top + 12;
+      }
+    }
+    const r = Math.round(right) + 'px';
+    const b = Math.round(bottom) + 'px';
+    if (fab.style.right !== r) fab.style.right = r;
+    if (fab.style.bottom !== b) fab.style.bottom = b;
   }
 
   _updateModalStatus(r) {
@@ -1177,6 +1225,7 @@ class RsoGlobalController {
         '</button>';
       const btn = this.uiRoot.getElementById('open-fab');
       if (btn) btn.addEventListener('click', () => this.openModal());
+      this._placeFab();
       return;
     }
 
