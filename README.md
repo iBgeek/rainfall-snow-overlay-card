@@ -31,18 +31,16 @@ All screenshots use demo data.
 
 ## Installation (Beginner-Friendly Guide)
 
-### Marketplace
+### Marketplace (recommended)
 
-Once **Rainfall / Snow Overlay** is available in the Marketplace, you can install it by searching for it:
+**Rainfall / Snow Overlay** is available in the Home Assistant Marketplace:
 
 1. In Home Assistant, open **Settings > Marketplace** (HACS).
 2. Search for **Rainfall / Snow Overlay**.
 3. Open it and click **Download**.
 4. Reload your browser — you are ready to turn it on! (No need to add a card to any page.)
 
-Until then, use the custom repository steps below.
-
-### Manual: add as a custom repository
+### Manual: add as a custom repository (fallback)
 
 1. In Home Assistant, open **HACS** (or **Settings > Marketplace**).
 2. Click the **three-dot menu (⋮)** in the top-right corner and choose **Custom repositories**.

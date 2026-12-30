@@ -1007,6 +1007,7 @@ class RsoGlobalController {
     this.modalOpen = false;
     this.draft = null;
     this.savedNotice = false;
+    this.preview = 'live';
     this.poll();
     this._renderUi();
     this._notify();
@@ -1015,6 +1016,7 @@ class RsoGlobalController {
   saveModal() {
     if (!this.draft) return;
     this.savedSettings = rsoSaveSettings(this.draft);
+    this.preview = 'live';
     this.savedNotice = true;
     this.poll();
     this._renderUi();
@@ -1697,6 +1699,11 @@ class RainfallSnowOverlayCard extends HTMLElement {
   disconnectedCallback() {
     window.removeEventListener('resize', this._onResize);
     if (this._unsub) { this._unsub(); this._unsub = null; }
+    const ctrl = rsoGetController();
+    if (ctrl && ctrl.preview !== 'live') {
+      if (ctrl.modalOpen) ctrl.closeModal();
+      else ctrl.setPreview('live');
+    }
     this._teardownBounded();
     this._restoreParentSlot();
   }
